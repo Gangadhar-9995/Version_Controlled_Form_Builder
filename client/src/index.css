@@ -1,0 +1,41 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  * {
+    @apply border-sand;
+  }
+  body {
+    @apply m-0 bg-cream text-ink antialiased;
+    background-image:
+      radial-gradient(circle at 15% 10%, rgba(60, 139, 103, 0.09), transparent 28rem),
+      radial-gradient(circle at 90% 80%, rgba(230, 163, 74, 0.08), transparent 25rem);
+  }
+  input,
+  textarea,
+  select {
+    @apply outline-none;
+  }
+}
+
+@layer components {
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .btn-primary {
+    @apply btn bg-moss text-white hover:bg-ink;
+  }
+  .btn-secondary {
+    @apply btn border border-sand bg-white text-ink hover:border-leaf hover:text-moss;
+  }
+  .input {
+    @apply w-full rounded-xl border border-sand bg-white px-3.5 py-2.5 text-sm shadow-sm transition focus:border-leaf focus:ring-2 focus:ring-leaf/15;
+  }
+  .card {
+    @apply rounded-2xl border border-sand bg-white/90 shadow-soft backdrop-blur;
+  }
+  .label {
+    @apply mb-1.5 block text-xs font-bold uppercase tracking-[0.12em] text-ink/60;
+  }
+}

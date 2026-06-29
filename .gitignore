@@ -1,0 +1,12 @@
+node_modules
+.env
+dist
+coverage
+uploads
+.cache
+*.log
+.DS_Store
+.idea
+.vscode
+server/.env
+client/.env

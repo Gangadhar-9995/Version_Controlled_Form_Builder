@@ -1,0 +1,131 @@
+{
+  "info": {
+    "name": "FormFlow API",
+    "_postman_id": "0f8fda86-6a91-4c24-a4fe-formflow2026",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5000/api/v1" },
+    { "key": "accessToken", "value": "" },
+    { "key": "formId", "value": "" },
+    { "key": "versionId", "value": "" },
+    { "key": "slug", "value": "" }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+  },
+  "item": [
+    {
+      "name": "Authentication",
+      "item": [
+        {
+          "name": "Login",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"email\":\"creator@formflow.dev\",\"password\":\"Creator123!\"}"
+            },
+            "url": "{{baseUrl}}/auth/login"
+          },
+          "event": [{
+            "listen": "test",
+            "script": { "exec": ["pm.collectionVariables.set('accessToken', pm.response.json().data.accessToken);"] }
+          }]
+        },
+        {
+          "name": "Current user",
+          "request": { "method": "GET", "url": "{{baseUrl}}/auth/me" }
+        }
+      ]
+    },
+    {
+      "name": "Forms",
+      "item": [
+        {
+          "name": "Create form",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"title\":\"Postman Demo\",\"description\":\"Versioned form\",\"tags\":[\"demo\"]}" },
+            "url": "{{baseUrl}}/forms"
+          },
+          "event": [{
+            "listen": "test",
+            "script": { "exec": [
+              "const body = pm.response.json().data;",
+              "pm.collectionVariables.set('formId', body.form._id);",
+              "pm.collectionVariables.set('versionId', body.version._id);",
+              "pm.collectionVariables.set('slug', body.form.slug);"
+            ] }
+          }]
+        },
+        { "name": "List forms", "request": { "method": "GET", "url": "{{baseUrl}}/forms?page=1&limit=20" } },
+        { "name": "Version history", "request": { "method": "GET", "url": "{{baseUrl}}/forms/{{formId}}/versions" } },
+        {
+          "name": "Save draft revision 0",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"expectedRevision\":0,\"schema\":{\"sections\":[{\"id\":\"section_1\",\"title\":\"Details\",\"order\":1,\"fields\":[{\"id\":\"field_name\",\"type\":\"shortText\",\"label\":\"Name\",\"order\":1,\"required\":true,\"validation\":{\"minLength\":2},\"options\":[],\"width\":\"full\",\"hidden\":false,\"readOnly\":false}]}]}}"
+            },
+            "url": "{{baseUrl}}/forms/{{formId}}/versions/{{versionId}}"
+          }
+        },
+        {
+          "name": "Publish version",
+          "request": { "method": "POST", "url": "{{baseUrl}}/forms/{{formId}}/versions/{{versionId}}/publish" }
+        },
+        {
+          "name": "Create new version",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"basedOnVersionId\":\"{{versionId}}\"}" },
+            "url": "{{baseUrl}}/forms/{{formId}}/versions"
+          }
+        },
+        {
+          "name": "Compare versions",
+          "request": { "method": "GET", "url": "{{baseUrl}}/forms/{{formId}}/versions/compare?from={{versionId}}&to={{versionId}}" }
+        }
+      ]
+    },
+    {
+      "name": "Public and submissions",
+      "item": [
+        {
+          "name": "Open public form",
+          "request": { "auth": { "type": "noauth" }, "method": "GET", "url": "{{baseUrl}}/public/forms/{{slug}}" }
+        },
+        {
+          "name": "Submit response",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"formVersionId\":\"{{versionId}}\",\"answers\":[{\"fieldId\":\"field_name\",\"value\":\"Ada Lovelace\"}]}" },
+            "url": "{{baseUrl}}/public/forms/{{slug}}/submissions"
+          }
+        },
+        { "name": "List submissions", "request": { "method": "GET", "url": "{{baseUrl}}/forms/{{formId}}/submissions" } },
+        { "name": "Statistics", "request": { "method": "GET", "url": "{{baseUrl}}/forms/{{formId}}/submissions/statistics" } },
+        { "name": "CSV export", "request": { "method": "GET", "url": "{{baseUrl}}/forms/{{formId}}/submissions/export?versionId={{versionId}}" } }
+      ]
+    },
+    {
+      "name": "Admin",
+      "item": [
+        { "name": "Users", "request": { "method": "GET", "url": "{{baseUrl}}/admin/users" } },
+        { "name": "Forms", "request": { "method": "GET", "url": "{{baseUrl}}/admin/forms" } },
+        { "name": "Audit logs", "request": { "method": "GET", "url": "{{baseUrl}}/admin/audit-logs" } },
+        { "name": "Statistics", "request": { "method": "GET", "url": "{{baseUrl}}/admin/statistics" } }
+      ]
+    }
+  ]
+}
